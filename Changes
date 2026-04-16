@@ -1,3 +1,38 @@
+v0.904.0 2025-05-08 14:12:41+02:00
+ - Experimental OOP Interface, YAML 1.2
+
+v0.903.0 2025-02-03 00:12:41+01:00
+ - Security fix: Use 3-arg form of open in LoadFile (issue#120 PR#121)
+
+v0.902.0 2024-09-20 21:39:00+02:00
+ - Loaded builtin booleans are not readonly anymore for perl >= v5.36
+
+v0.901.0 2024-09-06 23:56:41+02:00
+ - Change version scheme
+ - Fix missing linebreak in pod from Dist::Zilla conversion
+
+0.90 2024-09-06 23:44:13+02:00
+ - Change from Zilla::Dist to Dist::Zilla
+
+0.89 Sat 27 Jan 2024 01:44:08 AM CET
+ - Recognise core booleans on Perl 5.36+ at dump time (PR#114 PEVANS++)
+
+0.88 Fri May 12 05:28:05 AM PDT 2023
+ - REVERT "Turn off internal POK flag for number scalars"
+
+0.87 Thu May  4 09:37:26 PM CEST 2023
+ - Turn off internal POK flag for number scalars
+
+0.86 Wed Jan 25 09:34:14 PM EST 2023
+ - Fix YAML::XS pod in cpanminus
+
+0.85 Mon Sep 12 08:20:19 AM EDT 2022
+ - Convert doc from Swim to Markdown
+ - Remove travis testing
+
+0.84 Sat 03 Sep 2022 09:20:20 PM CEST
+ - Add option ForbidDuplicateKeys (PR#105 tinita)
+
 0.83 Sat 08 May 2021 11:51:32 PM CEST
  - Recognize tied variables (PR#101 tinita)
  - Add license file from included libyaml code (PR#102 tinita)

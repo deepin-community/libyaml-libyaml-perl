@@ -1,3 +1,70 @@
+libyaml-libyaml-perl (0.904.0+ds-1) unstable; urgency=medium
+
+  * Import upstream version 0.904.0+ds.
+  * Update test dependencies.
+  * Declare compliance with Debian Policy 4.7.2.
+  * Remove «Rules-Requires-Root: no», which is the current default.
+  * Drop unneeded version constraints from (build) dependencies.
+  * Remove «Priority: optional», which is the current default.
+  * Add CVE number to previous changelog entry.
+
+ -- gregor herrmann <gregoa@debian.org>  Sat, 27 Sep 2025 18:50:52 +0200
+
+libyaml-libyaml-perl (0.903.0+ds-1) unstable; urgency=medium
+
+  * Import upstream version 0.903.0+ds.
+    Security fix: Use 3-arg form of open in LoadFile (issue#120 PR#121)
+    CVE-2025-40908
+  * Update years of upstream and packaging copyright.
+
+ -- gregor herrmann <gregoa@debian.org>  Fri, 07 Feb 2025 23:04:08 +0100
+
+libyaml-libyaml-perl (0.902.0+ds-2) unstable; urgency=medium
+
+  * Add versioned Breaks on libdebian-dep12-perl and lintian to prevent
+    broken combinations with partial upgrades.
+    Thanks to Niko Tyni for the bug report. (Closes: #1083106)
+
+ -- gregor herrmann <gregoa@debian.org>  Wed, 02 Oct 2024 00:09:57 +0200
+
+libyaml-libyaml-perl (0.902.0+ds-1) unstable; urgency=medium
+
+  * Import upstream version 0.902.0+ds.
+  * Refresh system-libyaml.patch (offset).
+  * Drop debian/clean, not needed anymore.
+  * debian/libyaml-libyaml-perl.docs: update filename.
+  * Declare compliance with Debian Policy 4.7.0.
+  * Update test and runtime dependencies.
+
+ -- gregor herrmann <gregoa@debian.org>  Sun, 22 Sep 2024 16:50:03 +0200
+
+libyaml-libyaml-perl (0.89+ds-1) unstable; urgency=medium
+
+  * Import upstream version 0.88+ds.
+  * Import upstream version 0.89+ds.
+  * Update years of upstream and packaging copyright.
+  * Add debian/clean: remove generated test files. (Closes: #1048118)
+
+ -- gregor herrmann <gregoa@debian.org>  Sun, 04 Feb 2024 03:33:03 +0100
+
+libyaml-libyaml-perl (0.86+ds-1) unstable; urgency=medium
+
+  * Import upstream versions 0.85+ds, 0.86+ds.
+  * Update years of upstream and packaging copyright.
+  * Update short description: prefer newer module name YAML::XS.
+  * Declare compliance with Debian Policy 4.6.2.
+
+ -- gregor herrmann <gregoa@debian.org>  Mon, 30 Jan 2023 20:54:32 +0100
+
+libyaml-libyaml-perl (0.84+ds-1) unstable; urgency=medium
+
+  * Import upstream version 0.84+ds.
+  * Update years of upstream and packaging copyright.
+  * Build-depend on libyaml-dev 0.2.4.
+  * Declare compliance with Debian Policy 4.6.1.
+
+ -- gregor herrmann <gregoa@debian.org>  Fri, 09 Sep 2022 17:49:44 +0200
+
 libyaml-libyaml-perl (0.83+ds-1) unstable; urgency=medium
 
   * Update 'DEB_BUILD_MAINT_OPTIONS = hardening=+bindnow' to '=+all'.

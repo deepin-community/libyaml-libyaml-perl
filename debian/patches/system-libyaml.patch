@@ -10,11 +10,11 @@ Bug-Debian: https://bugs.debian.org/664224
 Forwarded: https://github.com/ingydotnet/yaml-libyaml-pm/pull/78
 Author: Damyan Ivanov <dmn@debian.org>
 Reviewed-by: gregor herrmann <gregoa@debian.org>
-Last-Update: 2020-05-04
+Last-Update: 2024-09-22
 
 --- a/LibYAML/Makefile.PL
 +++ b/LibYAML/Makefile.PL
-@@ -25,7 +25,7 @@ WriteMakefile(
+@@ -26,7 +26,7 @@
      # CCFLAGS => '-pedantic -Wall',
      # CCFLAGS => '-Wall',
      DEFINE => $DEFINE,
