@@ -6,8 +6,15 @@ SYNOPSIS
 
         use YAML::XS;
     
+        # Classic functional interface
         my $yaml = Dump [ 1..4 ];
         my $array = Load $yaml;
+    
+        # EXPERIMENTAL: Object Oriented interface for YAML 1.2
+        # Incompatible to functional interface!
+        my $xs = YAML::XS->new;
+        my $yaml = $xs->dump([ 1..4 ]);
+        my $array = $xs->load($yaml);
 
 DESCRIPTION
 
@@ -24,7 +31,10 @@ DESCRIPTION
 
 CONFIGURATION
 
-    $YAML::XS::LoadBlessed (since v0.69)
+    The object oriented interface is described below: "OBJECT ORIENTED
+    INTERFACE"
+
+      * $YAML::XS::LoadBlessed (since v0.69)
 
       Default: false.
 
@@ -47,20 +57,34 @@ CONFIGURATION
       not the critical part. If the class has a DESTROY method, it will be
       called once the object is deleted. An example with File::Temp
       removing files can be found at
-      https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=862373
+      https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=862373.
 
-    $YAML::XS::UseCode
+      * $YAML::XS::ForbidDuplicateKeys (since 0.84)
 
-    $YAML::XS::DumpCode
+      Default: false
 
-    $YAML::XS::LoadCode
+      When set to true, Load will die when encountering a duplicate key in
+      a hash, e.g.
+
+          key: value
+          key: another value
+
+      This can be useful for bigger YAML documents where it is not that
+      obvious, and it is recommended to set it to true. That's also what a
+      YAML loader should do by default according to the YAML specification.
+
+      * $YAML::XS::UseCode
+
+      * $YAML::XS::DumpCode
+
+      * $YAML::XS::LoadCode
 
       If enabled supports deparsing and evaling of code blocks.
 
       Note that support for loading code was added in version 0.75,
       although $LoadCode was documented already in earlier versions.
 
-    $YAML::XS::QuoteNumericStrings
+      * $YAML::XS::QuoteNumericStrings
 
       When true (the default) strings that look like numbers but have not
       been numified will be quoted when dumping.
@@ -68,27 +92,40 @@ CONFIGURATION
       This ensures leading that things like leading zeros and other
       formatting are preserved.
 
-    $YAML::XS::Boolean (since v0.67)
+      * $YAML::XS::Boolean (since v0.67)
 
-      Default is undef.
+      Default: undef
+
+      Since YAML::XS 0.89: When used with perl 5.36 or later, builtin
+      booleans will work out of the box. They will be created by Load and
+      recognized by Dump automatically (since YAML::XS 0.89).
+
+          say Dump({ truth => builtin::true });
+          # truth: true
+
+      Since YAML::XS v0.902: loaded booleans are not set to readonly
+      anymore.
+
+      For older perl versions you can use the following configuration to
+      serialize data as YAML booleans:
 
       When set to "JSON::PP" or "boolean", the plain (unquoted) strings
       true and false will be loaded as JSON::PP::Boolean or boolean.pm
       objects. Those objects will be dumped again as plain "true" or
       "false".
 
-      It will try to load JSON::PP or boolean and die if it can't be
+      It will try to load [JSON::PP] or [boolean] and die if it can't be
       loaded.
 
       With that it's possible to add new "real" booleans to a data
       structure:
 
-            local $YAML::XS::Boolean = "JSON::PP"; # or "boolean"
-            my $data = Load("booltrue: true");
-            $data->{boolfalse} = JSON::PP::false;
-            my $yaml = Dump($data);
-            # boolfalse: false
-            # booltrue: true
+          local $YAML::XS::Boolean = "JSON::PP"; # or "boolean"
+          my $data = Load("booltrue: true");
+          $data->{boolfalse} = JSON::PP::false;
+          my $yaml = Dump($data);
+          # boolfalse: false
+          # booltrue: true
 
       It also lets booleans survive when loading YAML via YAML::XS and
       encode it in JSON via one of the various JSON encoders, which mostly
@@ -104,7 +141,7 @@ CONFIGURATION
       If you simply need to load "perl booleans" that are true or false in
       boolean context, you will be fine with the default setting.
 
-    $YAML::XS::Indent (since v0.76)
+      * $YAML::XS::Indent (since v0.76)
 
       Default is 2.
 
@@ -122,12 +159,195 @@ USING YAML::XS WITH UNICODE
     you are having problems, use Devel::Peek on all the possible data
     points.
 
+OBJECT ORIENTED INTERFACE
+
+    Since version v0.904.0, EXPERIMENTAL
+
+    +++NOTE: This is incompatible with the functional interface and will
+    treat YAML values in a different way.+++
+
+    This has two MAJOR differences to the old functional interface:
+
+    Object with options
+
+      This provides an interface where you create a YAML::XS object with
+      options (instead of the old interface with global variables).
+
+    YAML 1.2 Core Schema
+
+      It implements the YAML 1.2 Core Schema.
+
+      (Note that the functional interface does not implement YAML 1.1, when
+      it comes to loading numbers, booleans, null etc. It implements its
+      own set of rules.)
+
+      Here is an (incomplete!) example of values that are treated
+      differently than with the functional interface. YAML values that
+      match a certain pattern, are not loaded as strings, but as other
+      types:
+
+          # Functional interface: special values (not compatible to other YAML modules)
+          - [true, false]                             # booleans
+          - [null, ~]                                 # undef
+          - [inf, INF, iNf, iNF, InF, INf, -inf, ...] # Inf
+          - [100_000]                                 # 100000
+          - # anything that looks_like_number()       # number
+      
+          # OOP YAML 1.2 special values
+          - [true, True, TRUE, false, False, FALSE]   # booleans
+          - [null, Null, NULL, ~]                     # undef
+          - [.inf, .Inf, .INF, -.inf, -.Inf, -.INF]   # Inf
+          - [.nan, .NAN, .NaN]                        # nan
+          - [42, 0x10, 0o10]                          # dec 42, hex 16, oct 8
+
+      For more subtle differences regarding numbers checkout the
+      comprehensive data here:
+
+      YAML 1.1 / 1.2 definitions:
+      https://perlpunk.github.io/yaml-test-schema/schemas.html
+
+      Test data: https://perlpunk.github.io/yaml-test-schema/data.html
+
+      This way the OOP interface is compatible to YAML::PP and YAML
+      processors in other languages supporting YAML 1.2.
+
+    load will return the first document in scalar context
+
+      The functional interface returns the last.
+
+    Numbers don't have string flags
+
+    Booleans currently are only preserved for the new builtin booleans
+
+      Adding a JSON::PP boolean option for older perls is planned
+
+    References, objects, globs, regexes and coderefs cannot be loaded or
+    dumped
+
+      This is planned.
+
+ Usage
+
+        use YAML::XS ();
+        my $xs = YAML::XS->new;
+        my $yaml = "foo: bar";
+    
+        # Load single (first) document:
+        my $data = $xs->load($yaml);
+        $yaml = $xs->dump($data);
+    
+        # Or to load all documents:
+        my @data = $xs->load($yaml);
+        $yaml = $xs->dump(@data);
+
+ METHODS
+
+  new
+
+        use YAML::XS;
+        my $xs = YAML::XS->new(
+            # load options
+            # require_footer => 0,
+    
+            # dump options
+            # indent => 2,
+            # header => 1,
+            # footer => 0,
+            # width => 80,
+            # anchor_prefix => '',
+    
+            # load and dump options
+            # utf8 => 0,
+        );
+
+    Options:
+
+    indent
+
+      Default: 2
+
+      Sets the number of spaces for indentation for dumping.
+
+    utf8
+
+      Default: false
+
+      When false, the loader will accept unencoded character strings, and
+      the dumper returns unencoded character strings.
+
+      When true, the loader accepts a UTF-8 encoded string of bytes, and
+      the dumper returns a UTF-8 encoded string of bytes. This typically
+      makes sense when you read from / write to a file directly.
+
+    header
+
+      Default: 1
+
+      Writes a --- before every document
+
+    footer
+
+      Default: 0
+
+      Writes a ... at the end of every document.
+
+    width
+
+      Set the maximum number of colums for dumping. If a value has too many
+      characters, it will be split into multiple lines.
+
+    require_footer
+
+      Default: 0
+
+      Can be useful in a use case where you want to make sure you received
+      the complete document from the sender.
+
+    anchor_prefix
+
+      Default: ''
+
+      If set to a string like ANCHOR, anchors and aliases will be prefixed
+      with this instead of just being numbers:
+
+          # my $xs = YAML::XS->new( anchor_prefix => 'ANCHOR' );
+          # my $hash = { some => "mapping" };
+          # say $xs->dump([$hash, $hash]);
+          - &ANCHOR1
+            some: mapping
+          - *ANCHOR1
+
+  load
+
+        my $yaml = <<'EOM';
+        ---
+        - 23
+        ---
+        some: mapping
+        EOM
+        my $array = $xs->load($yaml);
+        # [23]
+        my @documents = $xs->load($yaml);
+        # (
+        #   [23],
+        #   { some => "mapping" }
+        # )
+
+    In scalar context, if the YAML string contains more than one document,
+    it will return the first document.
+
+  dump
+
+        $yaml = $xs->dump($data);
+        $yaml = $xs->dump($data1, $data2, $data3);
+        $yaml = $xs->dump(@data);
+
 LIBYAML
 
     You can find out (since v.079) which libyaml version this module was
     built with:
 
-          my $libyaml_version = YAML::XS::LibYAML::libyaml_version();
+        my $libyaml_version = YAML::XS::LibYAML::libyaml_version();
 
 SEE ALSO
 
@@ -141,13 +361,15 @@ SEE ALSO
 
       * YAML::PP::LibYAML
 
-AUTHOR
+AUTHORS
 
-    Ingy döt Net <ingy@cpan.org>
+    Ingy döt Net ingy@ingy.net <mailto:ingy@ingy.net>
+
+    Tina Müller <tinita@cpan.org>
 
 COPYRIGHT AND LICENSE
 
-    Copyright 2007-2021. Ingy döt Net.
+    Copyright 2007-2025 - Ingy döt Net
 
     This program is free software; you can redistribute it and/or modify it
     under the same terms as Perl itself.
